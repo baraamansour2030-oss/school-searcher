@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Search and compare schools by curriculum, location, fees, and sample ratings." />
+  <title>School Searcher — Find &amp; Compare Schools</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent-green: #10b981;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-width: 320px;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 2rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      color: var(--primary);
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .status-badge {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .hero {
+      max-width: 900px;
+      margin: 2.5rem auto 1.5rem;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin-bottom: 0.5rem;
+      font-size: clamp(1.8rem, 5vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin-bottom: 1.5rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    input[type="search"], select {
+      min-height: 46px;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="search"] {
+      flex: 1 1 260px;
+      max-width: 420px;
+    }
+
+    input[type="search"]:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgb(37 99 235 / 14%);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto 4rem;
+      padding: 0 1.5rem;
+    }
+
+    .result-count {
+      margin-bottom: 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 4%);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgb(0 0 0 / 6%);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .school-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .school-meta {
+      margin-top: 0.25rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .overall-score {
+      flex: 0 0 auto;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      background: var(--accent-green);
+      color: white;
+      font-size: 1rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .crucial-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pill {
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .ratings {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .rating-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .rating-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .bar-bg {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      header { padding: 0.9rem 1rem; }
+      .logo { font-size: 1.15rem; }
+      .status-badge { font-size: 0.72rem; }
+      .hero { margin-top: 2rem; }
+      .container { padding: 0 1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">School Searcher</div>
+    <div class="status-badge">Demo data — verify with schools</div>
+  </header>
+
+  <section class="hero" aria-labelledby="page-title">
+    <h1 id="page-title">Find the Right School, Fast.</h1>
+    <p>Explore school options by curriculum, location, fees, and sample ratings.</p>
+
+    <div class="controls" role="search">
+      <label class="visually-hidden" for="searchInput">Search by school name or area</label>
+      <input type="search" id="searchInput" placeholder="Search by school name or area..." autocomplete="off" />
+      <label class="visually-hidden" for="systemFilter">Filter by curriculum</label>
+      <select id="systemFilter">
+        <option value="all">All Systems</option>
+        <option value="IGCSE">IGCSE / British</option>
+        <option value="American">American</option>
+        <option value="IB">IB</option>
+        <option value="National">National</option>
+      </select>
+      <label class="visually-hidden" for="sortFilter">Sort schools</label>
+      <select id="sortFilter">
+        <option value="overall">Sort: Highest Overall</option>
+        <option value="teaching">Sort: Best Teaching</option>
+        <option value="friendliness">Sort: Most Friendly</option>
+        <option value="behavior">Sort: Best Student Behavior</option>
+      </select>
+    </div>
+  </section>
+
+  <main class="container">
+    <p class="result-count" id="resultCount" aria-live="polite"></p>
+    <div class="grid" id="schoolGrid"></div>
+  </main>
+
+  <script>
+    // Demo dataset: replace these examples with information verified from schools.
+    const schools = [
+      {
+        name: "Alexandria Modern International School",
+        area: "Kafr Abdo, Alexandria",
+        system: "IGCSE",
+        grades: "KG1 – Grade 12",
+        fees: "EGP 65,000 – 95,000/yr",
+        updated: "Nov 2026",
+        ratings: { teaching: 4.8, teachers: 4.7, friendliness: 4.6, behavior: 4.5 }
+      },
+      {
+        name: "Mediterranean American Academy",
+        area: "Smouha, Alexandria",
+        system: "American",
+        grades: "Pre-K – Grade 12",
+        fees: "EGP 75,000 – 110,000/yr",
+        updated: "Nov 2026",
+        ratings: { teaching: 4.5, teachers: 4.6, friendliness: 4.9, behavior: 4.4 }
+      },
+      {
+        name: "Coastal IB World School",
+        area: "Sidi Gaber, Alexandria",
+        system: "IB",
+        grades: "KG1 – Grade 12",
+        fees: "EGP 90,000 – 130,000/yr",
+        updated: "Oct 2026",
+        ratings: { teaching: 4.9, teachers: 4.8, friendliness: 4.5, behavior: 4.7 }
+      },
+      {
+        name: "Al-Noor National Language School",
+        area: "Roushdy, Alexandria",
+        system: "National",
+        grades: "KG1 – Grade 12",
+        fees: "EGP 22,000 – 35,000/yr",
+        updated: "Nov 2026",
+        ratings: { teaching: 4.3, teachers: 4.4, friendliness: 4.7, behavior: 4.6 }
+      }
+    ];
+
+    const grid = document.getElementById("schoolGrid");
+    const resultCount = document.getElementById("resultCount");
+    const searchInput = document.getElementById("searchInput");
+    const systemFilter = document.getElementById("systemFilter");
+    const sortFilter = document.getElementById("sortFilter");
+
+    function getOverall(ratings) {
+      return (Object.values(ratings).reduce((sum, score) => sum + score, 0) / Object.values(ratings).length).toFixed(1);
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function renderBar(label, score) {
+      const percentage = Math.max(0, Math.min(100, (score / 5) * 100));
+      return `
+        <div class="rating-row">
+          <div class="rating-label">
+            <span>${escapeHTML(label)}</span>
+            <span>${Number(score).toFixed(1)} / 5</span>
+          </div>
+          <div class="bar-bg" role="img" aria-label="${escapeHTML(label)} rating: ${Number(score).toFixed(1)} out of 5">
+            <div class="bar-fill" style="width: ${percentage}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSchools() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const selectedSystem = systemFilter.value;
+      const sortBy = sortFilter.value;
+
+      const filtered = schools.filter(school => {
+        const matchesText = `${school.name} ${school.area}`.toLocaleLowerCase().includes(query);
+        const matchesSystem = selectedSystem === "all" || school.system === selectedSystem;
+        return matchesText && matchesSystem;
+      });
+
+      filtered.sort((a, b) => {
+        const scoreA = sortBy === "overall" ? Number(getOverall(a.ratings)) : a.ratings[sortBy];
+        const scoreB = sortBy === "overall" ? Number(getOverall(b.ratings)) : b.ratings[sortBy];
+        return scoreB - scoreA;
+      });
+
+      resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "school" : "schools"} found`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state">No schools match your search criteria. Try changing your search or filters.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(school => {
+        const overall = getOverall(school.ratings);
+        return `
+          <article class="card">
+            <div>
+              <div class="card-header">
+                <div>
+                  <h2 class="school-name">${escapeHTML(school.name)}</h2>
+                  <div class="school-meta">${escapeHTML(school.area)}</div>
+                </div>
+                <div class="overall-score" aria-label="Overall sample rating ${overall} out of 5">${overall} ★</div>
+              </div>
+
+              <div class="crucial-info" aria-label="School details">
+                <span class="pill">${escapeHTML(school.system)}</span>
+                <span class="pill">${escapeHTML(school.grades)}</span>
+                <span class="pill">${escapeHTML(school.fees)}</span>
+              </div>
+
+              <div class="ratings" aria-label="Sample ratings">
+                ${renderBar("Teaching quality", school.ratings.teaching)}
+                ${renderBar("Teachers", school.ratings.teachers)}
+                ${renderBar("Friendliness", school.ratings.friendliness)}
+                ${renderBar("Student behavior", school.ratings.behavior)}
+              </div>
+            </div>
+            <div class="card-footer">
+              <span>Sample ratings — not independently verified</span>
+              <span>Updated: ${escapeHTML(school.updated)}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    searchInput.addEventListener("input", renderSchools);
+    systemFilter.addEventListener("change", renderSchools);
+    sortFilter.addEventListener("change", renderSchools);
+    renderSchools();
+  </script>
+</body>
+</html>
